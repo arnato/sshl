@@ -1,4 +1,6 @@
 mod config;
+mod terminal;
+mod web;
 
 use std::io::IsTerminal;
 use std::process::{Command, ExitCode};
@@ -22,6 +24,9 @@ struct Args {
     /// Percorso alternativo del file config
     #[arg(short, long)]
     config: Option<std::path::PathBuf>,
+    /// Apre l'interfaccia web (finestra grafica) invece della CLI
+    #[arg(short, long, conflicts_with_all = ["list", "raw", "alias"])]
+    web: bool,
 }
 
 fn short_path(p: &str) -> String {
@@ -141,6 +146,14 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
+    if args.web {
+        // Su Windows la console serve solo alla CLI: rilasciarla evita una finestra nera dietro la GUI.
+        #[cfg(windows)]
+        unsafe {
+            windows_sys::Win32::System::Console::FreeConsole();
+        }
+        web::run(cfg, &path);
+    }
     if std::env::args().len() == 1 {
         banner(std::io::stdout().is_terminal() && std::env::var_os("NO_COLOR").is_none());
     }

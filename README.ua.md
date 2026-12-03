@@ -13,7 +13,14 @@
 | `sshl <alias>` | Підключається безпосередньо до `<alias>` (виконує `ssh <alias>`) |
 | `sshl --raw` | Виводить файл конфігурації без змін |
 | `sshl -c <file>`, `--config <file>` | Використовує інший файл конфігурації замість `~/.ssh/config` |
+| `sshl -w`, `sshl --web` | Відкриває веб-інтерфейс (власне вікно) замість CLI |
 | `sshl -h`, `sshl -V` | Довідка та версія |
+
+### Веб-інтерфейс
+
+`sshl -w` відкриває вікно (фронтенд на Vue у системному webview: WebView2 у Windows, WebKitGTK у Linux, WKWebView у macOS) з тією самою таблицею хостів, а також фільтром, сортуванням і кнопкою **Відкрити термінал**, яка запускає `ssh <alias>` у вашому терміналі. `-w` не можна поєднувати з `-l`, `--raw` чи alias; `-c <file>` працює.
+
+У Linux потрібна бібліотека WebKitGTK (наприклад, `libwebkit2gtk-4.1` у Debian/Ubuntu).
 
 ### Інтерактивний вибір
 
@@ -34,16 +41,17 @@
 
 ## Збірка
 
-Вимоги: [Rust](https://rustup.rs) (stable). У Windows також потрібні Visual Studio Build Tools із робочим навантаженням C++.
+Вимоги: [Rust](https://rustup.rs) (stable) і [Node.js](https://nodejs.org) 20+ (лише для збірки веб-фронтенду). У Windows також потрібні Visual Studio Build Tools із робочим навантаженням C++. У Linux встановіть `libwebkit2gtk-4.1-dev`, `libgtk-3-dev` і `libxdo-dev`.
 
 ```powershell
 winget install Rustlang.Rustup
 winget install Microsoft.VisualStudio.2022.BuildTools --override "--passive --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
 ```
 
-Збірка та тести:
+Спершу зберіть фронтенд (він вбудовується у виконуваний файл), потім збірка та тести:
 
 ```
+cd web && npm ci && npm run build && cd ..
 cargo test
 cargo build --release
 ```
@@ -72,3 +80,6 @@ install -Dm755 target/release/sshl ~/.local/bin/sshl
 
 - `src/main.rs`: аргументи, банер, таблиця, вибір і підключення
 - `src/config.rs`: парсер `~/.ssh/config` (з модульними тестами)
+- `src/web.rs`: власне вікно та API для фронтенду
+- `src/terminal.rs`: відкриває термінал із `ssh <alias>` (залежно від ОС)
+- `web/`: фронтенд на Vue 3 + Vite (результат у `web/dist`, вбудовується під час компіляції)
