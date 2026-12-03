@@ -53,7 +53,7 @@ fn print_table(cfg: &Config, path: &std::path::Path) {
     };
     t.set_header(vec![
         head("#"), head("HOST"), head("INDIRIZZO"), head("UTENTE"),
-        head("PORTA"), head("KEYY"),
+        head("PORTA"), head("CHIAVE"),
     ]);
 
     for (i, h) in cfg.hosts.iter().enumerate() {
